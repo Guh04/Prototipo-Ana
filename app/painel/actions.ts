@@ -130,6 +130,16 @@ export async function deleteVideo(videoId: string) {
   revalidatePath(`/painel/eventos/${video.event_id}`);
 }
 
+/** Define (ou remove, com null) o vídeo que roda ao fundo da capa da galeria. */
+export async function setCoverVideo(eventId: string, videoId: string | null) {
+  await requireAdmin();
+  const event = await db.getEventById(eventId);
+  if (!event) return;
+  await db.setCoverVideo(eventId, videoId);
+  revalidatePath(`/painel/eventos/${eventId}`);
+  revalidatePath(`/g/${event.slug}`);
+}
+
 export async function reorderVideos(eventId: string, orderedIds: string[]) {
   await requireAdmin();
   await db.reorderVideos(eventId, orderedIds);

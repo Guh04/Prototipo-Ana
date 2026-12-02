@@ -6,6 +6,7 @@ import { hasAccess } from "@/lib/access";
 import { expiryInfo, formatDateLong } from "@/lib/format";
 import { AccessGate } from "@/components/AccessGate";
 import { ExpiredGallery } from "@/components/ExpiredGallery";
+import { CoverVideo } from "@/components/CoverVideo";
 import { Gallery } from "@/components/Gallery";
 import { Logo } from "@/components/Logo";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -56,9 +57,17 @@ export default async function GalleryPage({ params }: PageProps<"/g/[slug]">) {
     <>
       {/* Capa */}
       <header className="relative flex h-[78svh] min-h-[460px] max-h-[860px] flex-col overflow-hidden bg-gradient-to-br from-sand via-[#e3d3bd] to-champagne">
-        {event.cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={event.cover} alt="" className="absolute inset-0 size-full object-cover" />
+        {event.coverVideo ? (
+          <>
+            <CoverVideo src={event.coverVideo.src} poster={event.cover ?? event.coverVideo.poster} />
+            {/* escurece o vídeo (clima de cinema) para o nome do casal ficar sempre legível */}
+            <div className="absolute inset-0 bg-black/45" />
+          </>
+        ) : (
+          event.cover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={event.cover} alt="" className="absolute inset-0 size-full object-cover" />
+          )
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/20" />
 
@@ -79,7 +88,7 @@ export default async function GalleryPage({ params }: PageProps<"/g/[slug]">) {
               href="#videos"
               className="mt-8 inline-flex items-center gap-2 rounded-full border border-ivory/50 px-6 py-3 text-sm tracking-wide text-ivory backdrop-blur-sm transition hover:bg-ivory hover:text-ink"
             >
-              {event.videos.length === 1 ? "Ver o story" : `Ver os ${event.videos.length} stories`}
+              Ver a galeria
             </a>
           )}
         </div>
@@ -90,7 +99,7 @@ export default async function GalleryPage({ params }: PageProps<"/g/[slug]">) {
           <Gallery event={event} />
         ) : (
           <p className="mx-auto max-w-md px-6 py-20 text-center font-serif text-2xl italic text-taupe">
-            Os stories deste evento estão sendo preparados. Volte em breve!
+            As fotos e os stories deste evento estão sendo preparados. Volte em breve!
           </p>
         )}
       </main>

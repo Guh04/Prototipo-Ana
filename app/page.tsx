@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listShowcaseEvents, listVideos } from "@/lib/db";
-import { count, todayISO } from "@/lib/format";
+import { mediaCountLabel, todayISO } from "@/lib/format";
 import { coverUrl, formatEventDate } from "@/lib/events";
 import { signedMediaUrl } from "@/lib/media";
 import { site, whatsappUrl } from "@/config/site";
@@ -164,7 +164,7 @@ export default async function Home() {
                       <p className="eyebrow text-ivory/80">{e.type}</p>
                       <h3 className="mt-2 font-serif text-4xl leading-none sm:text-5xl">{e.title}</h3>
                       <p className="mt-3 text-sm text-ivory/85">
-                        {formatEventDate(e.date)} · {count(e.video_count, "vídeo", "vídeos")}
+                        {formatEventDate(e.date)} · {mediaCountLabel(e.video_count, e.photo_count)}
                       </p>
                     </div>
                   </div>

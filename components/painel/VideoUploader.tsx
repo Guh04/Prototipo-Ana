@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { guessVideoType, postJson, readVideoInfo, sendWithProgress } from "@/lib/client-media";
+import {
+  guessMediaType,
+  isPhotoFile,
+  postJson,
+  readPhotoInfo,
+  readVideoInfo,
+  sendWithProgress,
+} from "@/lib/client-media";
 import { formatSize } from "@/lib/format";
 import { DownloadIcon } from "@/components/icons";
 
@@ -44,11 +51,19 @@ export function VideoUploader({ eventId }: { eventId: string }) {
 
   async function uploadOne(item: Item) {
     const { file } = item;
+    const photo = isPhotoFile(file);
+    const contentType = guessMediaType(file);
+    if (contentType === "image/heic" || contentType === "image/heif") {
+      throw new Error("Fotos HEIC não abrem em todos os aparelhos. Exporte como JPG e envie de novo.");
+    }
+
     update(item.id, { status: "preparando" });
-    const info = await readVideoInfo(file);
+    const info = photo ? await readPhotoInfo(file) : await readVideoInfo(file);
     if (!info.poster) {
       update(item.id, {
-        warning: "Este navegador não conseguiu abrir o vídeo para criar a miniatura. Ele será enviado, mas pode não tocar em todos os aparelhos. Prefira MP4.",
+        warning: photo
+          ? "Não foi possível criar a miniatura desta foto. Ela será enviada assim mesmo."
+          : "Este navegador não conseguiu abrir o vídeo para criar a miniatura. Ele será enviado, mas pode não tocar em todos os aparelhos. Prefira MP4.",
       });
     }
 
@@ -56,7 +71,7 @@ export function VideoUploader({ eventId }: { eventId: string }) {
       acao: "iniciar",
       eventId,
       fileName: file.name,
-      contentType: guessVideoType(file),
+      contentType,
       size: file.size,
     });
 
@@ -98,6 +113,8 @@ export function VideoUploader({ eventId }: { eventId: string }) {
         parts,
         posterKey,
         duration: info.duration,
+        width: info.width,
+        height: info.height,
       });
       update(item.id, { status: "pronto" });
       router.refresh();
@@ -122,7 +139,9 @@ export function VideoUploader({ eventId }: { eventId: string }) {
   }
 
   function addFiles(files: FileList | File[]) {
-    const videos = Array.from(files).filter((f) => f.type.startsWith("video/") || /\.(mp4|mov|m4v|webm)$/i.test(f.name));
+    const videos = Array.from(files).filter(
+      (f) => f.type.startsWith("video/") || /\.(mp4|mov|m4v|webm)$/i.test(f.name) || isPhotoFile(f),
+    );
     if (!videos.length) return;
     // Identificador só para a fila na tela. (crypto.randomUUID não existe em http:// fora do localhost,
     // como ao testar pelo celular na rede Wi-Fi.)
@@ -159,11 +178,11 @@ export function VideoUploader({ eventId }: { eventId: string }) {
         <span className="flex size-12 items-center justify-center rounded-full bg-ink text-ivory">
           <DownloadIcon className="size-5 rotate-180" />
         </span>
-        <span className="font-serif text-2xl">Adicionar vídeos</span>
-        <span className="text-sm text-taupe">Toque para escolher ou arraste os arquivos para cá. Pode escolher vários.</span>
+        <span className="font-serif text-2xl">Adicionar fotos e vídeos</span>
+        <span className="text-sm text-taupe">Toque para escolher ou arraste os arquivos para cá. Pode escolher vários de uma vez.</span>
         <input
           type="file"
-          accept="video/*"
+          accept="video/*,image/jpeg,image/png,image/webp"
           multiple
           className="sr-only"
           onChange={(e) => {

@@ -17,5 +17,8 @@ const nextConfig: NextConfig = {
 
 export default nextConfig;
 
-// No computador, simula o banco (D1) e o armazenamento (R2) da Cloudflare
-initOpenNextCloudflareForDev();
+// No computador, simula o banco (D1) e o armazenamento (R2) da Cloudflare.
+// Os dados ficam FORA do projeto (../vemdestories-dados-locais): o simulador grava
+// neles o tempo todo e, dentro do projeto, faria o Next recarregar a página sem parar.
+// (ver scripts/dados-locais.mjs)
+initOpenNextCloudflareForDev({ persist: { path: "../vemdestories-dados-locais/v3" } });

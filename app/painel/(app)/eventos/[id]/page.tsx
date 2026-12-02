@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { getEventById, listVideos } from "@/lib/db";
 import { coverUrl, formatEventDate } from "@/lib/events";
 import { signedMediaUrl } from "@/lib/media";
-import { count, expiryInfo, formatDateLong, formatSize } from "@/lib/format";
+import { expiryInfo, formatDateLong, formatSize, mediaCountLabel } from "@/lib/format";
 import { ExpiryBadge } from "@/components/painel/ExpiryBadge";
 import { EventForm } from "@/components/painel/EventForm";
 import { VideoUploader } from "@/components/painel/VideoUploader";
@@ -39,6 +39,7 @@ export default async function EventoPainel({ params, searchParams }: PageProps<"
   const videos = await Promise.all(
     rows.map(async (v) => ({
       id: v.id,
+      kind: v.kind,
       title: v.title,
       src: await signedMediaUrl(v.file_key),
       poster: v.poster_key ? await signedMediaUrl(v.poster_key) : null,
@@ -47,6 +48,8 @@ export default async function EventoPainel({ params, searchParams }: PageProps<"
     })),
   );
   const totalSize = rows.reduce((s, v) => s + v.size, 0);
+  const videoCount = rows.filter((v) => v.kind === "video").length;
+  const photoCount = rows.length - videoCount;
   const expiry = expiryInfo(event.expires_at);
   const expired = expiry.kind === "expired";
 
@@ -69,27 +72,38 @@ export default async function EventoPainel({ params, searchParams }: PageProps<"
 
       {novo && (
         <p className="rounded-2xl bg-champagne/15 px-4 py-3 text-sm">
-          🎉 Evento criado! Agora adicione os vídeos e a capa. Quando terminar, copie a mensagem para o cliente.
+          🎉 Evento criado! Agora adicione as fotos, os vídeos e a capa. Quando terminar, copie a mensagem para o cliente.
         </p>
       )}
 
       {expired && (
         <p className="rounded-2xl bg-[#f1e4df] px-4 py-3 text-sm leading-relaxed text-[#8a3f2b]">
           Esta galeria expirou em {formatDateLong(expiry.date)}
-          {event.purged_at ? " e os vídeos foram apagados para liberar espaço" : ""}. O cliente vê o aviso “galeria
-          expirada”. Para reativar, mude a validade em <strong className="font-medium">Dados do evento</strong> e suba os
-          vídeos de novo.
+          {event.purged_at ? " e as fotos e vídeos foram apagados para liberar espaço" : ""}. O cliente vê o aviso
+          “galeria expirada”. Para reativar, mude a validade em <strong className="font-medium">Dados do evento</strong> e
+          suba os arquivos de novo.
         </p>
       )}
 
-      <Section title="Vídeos" subtitle={`${count(rows.length, "vídeo", "vídeos")} · ${formatSize(totalSize)}`}>
+      <Section title="Fotos e vídeos" subtitle={`${mediaCountLabel(videoCount, photoCount)} · ${formatSize(totalSize)}`}>
         {!expired && <VideoUploader eventId={id} />}
+        {videoCount > 0 && !event.cover_video_id && (
+          <p className="mt-4 rounded-2xl bg-sand/70 px-4 py-3 text-xs leading-relaxed text-taupe">
+            Dica: toque em <strong className="font-medium text-ink">Usar como capa</strong> num vídeo para ele rodar ao
+            fundo da capa da galeria. Prefira um vídeo curto e bonito: ele carrega toda vez que o cliente abre a galeria.
+          </p>
+        )}
         <div className="mt-5">
-          <VideoManager key={videos.map((v) => v.id + v.title).join("|")} eventId={id} videos={videos} />
+          <VideoManager
+            key={videos.map((v) => v.id + v.title).join("|") + (event.cover_video_id ?? "")}
+            eventId={id}
+            videos={videos}
+            coverVideoId={event.cover_video_id}
+          />
         </div>
       </Section>
 
-      <Section title="Capa">
+      <Section title="Foto de capa" subtitle="Aparece na tela do código, na página inicial e enquanto o vídeo de capa carrega.">
         <CoverUploader eventId={id} cover={coverUrl(event)} />
       </Section>
 

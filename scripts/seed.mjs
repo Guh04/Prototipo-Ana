@@ -10,7 +10,8 @@ const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "
 const seedDir = join(root, "seed");
 const events = JSON.parse(readFileSync(join(seedDir, "events.json"), "utf8"));
 
-const { env, dispose } = await getPlatformProxy();
+// Mesmo lugar usado pelo "npm run dev" (ver scripts/dados-locais.mjs)
+const { env, dispose } = await getPlatformProxy({ persist: { path: "../vemdestories-dados-locais/v3" } });
 const { DB, MEDIA } = env;
 
 const typeOf = (f) =>
@@ -40,20 +41,41 @@ for (const ev of events) {
     .bind(id, ev.slug, ev.title, ev.type, ev.date, ev.location, ev.accessCode, coverKey, ev.showcase ? 1 : 0)
     .run();
 
+  let coverVideoId = null;
   for (const [i, v] of ev.videos.entries()) {
     const vid = randomUUID();
-    const fileKey = `eventos/${id}/videos/${vid}.mp4`;
+    const kind = v.kind === "photo" ? "photo" : "video";
+    const ext = kind === "photo" ? "jpg" : "mp4";
+    const fileKey = `eventos/${id}/videos/${vid}.${ext}`;
     const posterKey = `eventos/${id}/posters/${vid}.jpg`;
     const size = await put(fileKey, v.file);
     await put(posterKey, v.poster);
     await DB.prepare(
-      `INSERT INTO videos (id, event_id, title, file_key, poster_key, content_type, size, duration, position)
-       VALUES (?, ?, ?, ?, ?, 'video/mp4', ?, 6, ?)`,
+      `INSERT INTO videos (id, event_id, kind, title, file_key, poster_key, content_type, size, duration, width, height, position)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-      .bind(vid, id, v.title, fileKey, posterKey, size, i + 1)
+      .bind(
+        vid,
+        id,
+        kind,
+        v.title,
+        fileKey,
+        posterKey,
+        typeOf(v.file),
+        size,
+        kind === "video" ? 6 : null,
+        v.width ?? null,
+        v.height ?? null,
+        i + 1,
+      )
       .run();
+    if (kind === "video" && v.id === ev.coverVideo) coverVideoId = vid;
   }
-  console.log(`+ ${ev.slug}: ${ev.videos.length} vídeos`);
+  if (coverVideoId) {
+    await DB.prepare("UPDATE events SET cover_video_id = ? WHERE id = ?").bind(coverVideoId, id).run();
+  }
+  const photos = ev.videos.filter((v) => v.kind === "photo").length;
+  console.log(`+ ${ev.slug}: ${ev.videos.length - photos} vídeos e ${photos} fotos`);
 }
 
 await dispose();

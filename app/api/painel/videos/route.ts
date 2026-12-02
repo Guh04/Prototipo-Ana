@@ -6,14 +6,24 @@ import { addVideo, getEventById } from "@/lib/db";
 import { extensionFor, keys } from "@/lib/media";
 
 /**
- * Envio de vídeos em pedaços (multipart), em 3 etapas:
+ * Envio de vídeos E fotos em pedaços (multipart), em 3 etapas:
  *   POST  { acao: "iniciar", eventId, fileName, contentType, size }  → { videoId, key, uploadId }
  *   PUT   ?key=…&uploadId=…&parte=N   (corpo = pedaço do arquivo)      → { partNumber, etag }
- *   POST  { acao: "concluir", eventId, videoId, key, uploadId, parts, posterKey, duration }
+ *   POST  { acao: "concluir", eventId, videoId, key, uploadId, parts, posterKey, duration, width, height }
  *   POST  { acao: "cancelar", key, uploadId }
  * Cada pedaço tem até ~10 MB, abaixo do limite de 100 MB por requisição do plano gratuito.
+ * (Fotos usam o mesmo caminho; a pasta no R2 continua se chamando "videos".)
  */
 const MAX_VIDEO_BYTES = 4 * 1024 ** 3; // 4 GB por vídeo
+const MAX_PHOTO_BYTES = 50 * 1024 ** 2; // 50 MB por foto
+
+// Formatos de foto que abrem em qualquer navegador (HEIC do iPhone, por exemplo, não abre no Chrome)
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+function positiveInt(value: unknown) {
+  const n = Math.round(Number(value));
+  return Number.isFinite(n) && n > 0 && n < 100_000 ? n : null;
+}
 
 function unauthorized() {
   return Response.json({ error: "Sessão expirada. Entre de novo no painel." }, { status: 401 });
@@ -34,8 +44,14 @@ export async function POST(request: NextRequest) {
     const contentType = String(body.contentType || "video/mp4");
     const size = Number(body.size ?? 0);
     if (!(await getEventById(eventId))) return bad("Evento não encontrado.");
-    if (!contentType.startsWith("video/")) return bad("Esse arquivo não parece ser um vídeo.");
-    if (!(size > 0 && size <= MAX_VIDEO_BYTES)) return bad("Vídeo vazio ou grande demais (limite de 4 GB).");
+    const isVideo = contentType.startsWith("video/");
+    const isPhoto = PHOTO_TYPES.includes(contentType);
+    if (contentType === "image/heic" || contentType === "image/heif") {
+      return bad("Fotos HEIC não abrem em todos os aparelhos. Exporte como JPG e envie de novo.");
+    }
+    if (!isVideo && !isPhoto) return bad("Envie vídeos ou fotos (JPG, PNG ou WebP).");
+    if (isVideo && !(size > 0 && size <= MAX_VIDEO_BYTES)) return bad("Vídeo vazio ou grande demais (limite de 4 GB).");
+    if (isPhoto && !(size > 0 && size <= MAX_PHOTO_BYTES)) return bad("Foto vazia ou grande demais (limite de 50 MB).");
 
     const videoId = crypto.randomUUID();
     const key = keys.video(eventId, videoId, extensionFor(fileName, contentType));
@@ -55,15 +71,20 @@ export async function POST(request: NextRequest) {
     if (!Array.isArray(parts) || parts.length === 0) return bad("Nenhum pedaço recebido.");
 
     const obj = await MEDIA.resumeMultipartUpload(key, uploadId).complete(parts);
+    const contentType = obj.httpMetadata?.contentType || "video/mp4";
+    const kind = contentType.startsWith("image/") ? "photo" : "video";
     const duration = Number(body.duration);
     const saved = await addVideo({
       id: videoId,
       event_id: eventId,
+      kind,
       file_key: key,
       poster_key: posterKey,
-      content_type: obj.httpMetadata?.contentType || "video/mp4",
+      content_type: contentType,
       size: obj.size,
-      duration: Number.isFinite(duration) && duration > 0 ? duration : null,
+      duration: kind === "video" && Number.isFinite(duration) && duration > 0 ? duration : null,
+      width: positiveInt(body.width),
+      height: positiveInt(body.height),
     });
     revalidatePath(`/painel/eventos/${eventId}`);
     return Response.json({ ok: true, ...saved });

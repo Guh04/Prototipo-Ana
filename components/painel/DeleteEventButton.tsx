@@ -11,7 +11,7 @@ export function DeleteEventButton({ id, title, videoCount }: { id: string; title
       disabled={pending}
       onClick={() => {
         const ok = confirm(
-          `Excluir "${title}" e ${videoCount} vídeo(s)?\n\nO link do cliente para de funcionar e os arquivos são apagados. Isso não pode ser desfeito.`,
+          `Excluir "${title}" e ${videoCount} foto(s) e vídeo(s)?\n\nO link do cliente para de funcionar e os arquivos são apagados. Isso não pode ser desfeito.`,
         );
         if (ok) startTransition(() => deleteEvent(id));
       }}

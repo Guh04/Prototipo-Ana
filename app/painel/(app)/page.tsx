@@ -2,7 +2,7 @@ import Link from "next/link";
 import { listEvents } from "@/lib/db";
 import { coverUrl, formatEventDate } from "@/lib/events";
 import { purgeExpiredEvents } from "@/lib/retention";
-import { count, expiryInfo, formatSize, todayISO } from "@/lib/format";
+import { count, expiryInfo, formatSize, mediaCountLabel, todayISO } from "@/lib/format";
 import { ExpiryBadge } from "@/components/painel/ExpiryBadge";
 import { StorageMeter } from "@/components/painel/StorageMeter";
 
@@ -16,6 +16,7 @@ export default async function PainelHome() {
   const events = await listEvents();
   const totalSize = events.reduce((s, e) => s + e.total_size, 0);
   const totalVideos = events.reduce((s, e) => s + e.video_count, 0);
+  const totalPhotos = events.reduce((s, e) => s + e.photo_count, 0);
 
   return (
     <>
@@ -23,7 +24,7 @@ export default async function PainelHome() {
         <div>
           <h1 className="font-serif text-4xl">Eventos</h1>
           <p className="mt-1 text-sm text-taupe">
-            {count(events.length, "evento", "eventos")} · {count(totalVideos, "vídeo", "vídeos")}
+            {count(events.length, "evento", "eventos")} · {mediaCountLabel(totalVideos, totalPhotos)}
           </p>
         </div>
         <Link
@@ -76,7 +77,7 @@ export default async function PainelHome() {
                     <p className="mt-1 truncate font-serif text-2xl leading-tight">{e.title}</p>
                     <p className="mt-1 text-sm text-taupe">{formatEventDate(e.date)}</p>
                     <p className="mt-1.5 text-xs text-taupe">
-                      {count(e.video_count, "vídeo", "vídeos")} · {formatSize(e.total_size)}
+                      {mediaCountLabel(e.video_count, e.photo_count)} · {formatSize(e.total_size)}
                     </p>
                     <div className="mt-2">
                       <ExpiryBadge info={info} purged={!!e.purged_at} />

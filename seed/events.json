@@ -13,75 +13,184 @@
         "id": "01",
         "title": "Making of da noiva",
         "file": "eventos/ana-e-pedro/videos/01.mp4",
-        "poster": "eventos/ana-e-pedro/posters/01.jpg"
+        "poster": "eventos/ana-e-pedro/posters/01.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "02",
         "title": "Detalhes do vestido",
         "file": "eventos/ana-e-pedro/videos/02.mp4",
-        "poster": "eventos/ana-e-pedro/posters/02.jpg"
+        "poster": "eventos/ana-e-pedro/posters/02.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f01",
+        "kind": "photo",
+        "title": "As alianças",
+        "file": "eventos/ana-e-pedro/fotos/01.jpg",
+        "poster": "eventos/ana-e-pedro/miniaturas/01.jpg",
+        "width": 1200,
+        "height": 1200
       },
       {
         "id": "03",
         "title": "Chegada dos convidados",
         "file": "eventos/ana-e-pedro/videos/03.mp4",
-        "poster": "eventos/ana-e-pedro/posters/03.jpg"
+        "poster": "eventos/ana-e-pedro/posters/03.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "04",
         "title": "Entrada do noivo",
         "file": "eventos/ana-e-pedro/videos/04.mp4",
-        "poster": "eventos/ana-e-pedro/posters/04.jpg"
+        "poster": "eventos/ana-e-pedro/posters/04.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f02",
+        "kind": "photo",
+        "title": "O buquê",
+        "file": "eventos/ana-e-pedro/fotos/02.jpg",
+        "poster": "eventos/ana-e-pedro/miniaturas/02.jpg",
+        "width": 1066,
+        "height": 1600
       },
       {
         "id": "05",
         "title": "Entrada da noiva",
         "file": "eventos/ana-e-pedro/videos/05.mp4",
-        "poster": "eventos/ana-e-pedro/posters/05.jpg"
+        "poster": "eventos/ana-e-pedro/posters/05.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "06",
         "title": "Os votos",
         "file": "eventos/ana-e-pedro/videos/06.mp4",
-        "poster": "eventos/ana-e-pedro/posters/06.jpg"
+        "poster": "eventos/ana-e-pedro/posters/06.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f03",
+        "kind": "photo",
+        "title": "Mesa posta",
+        "file": "eventos/ana-e-pedro/fotos/03.jpg",
+        "poster": "eventos/ana-e-pedro/miniaturas/03.jpg",
+        "width": 1600,
+        "height": 1066
       },
       {
         "id": "07",
         "title": "Saída da cerimônia",
         "file": "eventos/ana-e-pedro/videos/07.mp4",
-        "poster": "eventos/ana-e-pedro/posters/07.jpg"
+        "poster": "eventos/ana-e-pedro/posters/07.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "08",
         "title": "Decoração da recepção",
         "file": "eventos/ana-e-pedro/videos/08.mp4",
-        "poster": "eventos/ana-e-pedro/posters/08.jpg"
+        "poster": "eventos/ana-e-pedro/posters/08.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f04",
+        "kind": "photo",
+        "title": "Retrato dos noivos",
+        "file": "eventos/ana-e-pedro/fotos/04.jpg",
+        "poster": "eventos/ana-e-pedro/miniaturas/04.jpg",
+        "width": 1066,
+        "height": 1600
       },
       {
         "id": "09",
         "title": "Primeira dança",
         "file": "eventos/ana-e-pedro/videos/09.mp4",
-        "poster": "eventos/ana-e-pedro/posters/09.jpg"
+        "poster": "eventos/ana-e-pedro/posters/09.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "10",
         "title": "Bolo e doces",
         "file": "eventos/ana-e-pedro/videos/10.mp4",
-        "poster": "eventos/ana-e-pedro/posters/10.jpg"
+        "poster": "eventos/ana-e-pedro/posters/10.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f05",
+        "kind": "photo",
+        "title": "O brinde",
+        "file": "eventos/ana-e-pedro/fotos/05.jpg",
+        "poster": "eventos/ana-e-pedro/miniaturas/05.jpg",
+        "width": 1600,
+        "height": 1066
       },
       {
         "id": "11",
         "title": "Pista de dança",
         "file": "eventos/ana-e-pedro/videos/11.mp4",
-        "poster": "eventos/ana-e-pedro/posters/11.jpg"
+        "poster": "eventos/ana-e-pedro/posters/11.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "12",
         "title": "Despedida dos noivos",
         "file": "eventos/ana-e-pedro/videos/12.mp4",
-        "poster": "eventos/ana-e-pedro/posters/12.jpg"
+        "poster": "eventos/ana-e-pedro/posters/12.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f06",
+        "kind": "photo",
+        "title": "Os padrinhos",
+        "file": "eventos/ana-e-pedro/fotos/06.jpg",
+        "poster": "eventos/ana-e-pedro/miniaturas/06.jpg",
+        "width": 1600,
+        "height": 1066
+      },
+      {
+        "id": "f07",
+        "kind": "photo",
+        "title": "Detalhes da decoração",
+        "file": "eventos/ana-e-pedro/fotos/07.jpg",
+        "poster": "eventos/ana-e-pedro/miniaturas/07.jpg",
+        "width": 1066,
+        "height": 1600
+      },
+      {
+        "id": "f08",
+        "kind": "photo",
+        "title": "Primeiro beijo",
+        "file": "eventos/ana-e-pedro/fotos/08.jpg",
+        "poster": "eventos/ana-e-pedro/miniaturas/08.jpg",
+        "width": 1200,
+        "height": 1200
       }
-    ]
+    ],
+    "coverVideo": "05"
   },
   {
     "slug": "lara-15-anos",
@@ -97,62 +206,147 @@
         "id": "01",
         "title": "Preparação",
         "file": "eventos/lara-15-anos/videos/01.mp4",
-        "poster": "eventos/lara-15-anos/posters/01.jpg"
+        "poster": "eventos/lara-15-anos/posters/01.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "02",
         "title": "Decoração do salão",
         "file": "eventos/lara-15-anos/videos/02.mp4",
-        "poster": "eventos/lara-15-anos/posters/02.jpg"
+        "poster": "eventos/lara-15-anos/posters/02.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f01",
+        "kind": "photo",
+        "title": "O vestido",
+        "file": "eventos/lara-15-anos/fotos/01.jpg",
+        "poster": "eventos/lara-15-anos/miniaturas/01.jpg",
+        "width": 1066,
+        "height": 1600
       },
       {
         "id": "03",
         "title": "Entrada da debutante",
         "file": "eventos/lara-15-anos/videos/03.mp4",
-        "poster": "eventos/lara-15-anos/posters/03.jpg"
+        "poster": "eventos/lara-15-anos/posters/03.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "04",
         "title": "Valsa com o pai",
         "file": "eventos/lara-15-anos/videos/04.mp4",
-        "poster": "eventos/lara-15-anos/posters/04.jpg"
+        "poster": "eventos/lara-15-anos/posters/04.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f02",
+        "kind": "photo",
+        "title": "Os sapatos",
+        "file": "eventos/lara-15-anos/fotos/02.jpg",
+        "poster": "eventos/lara-15-anos/miniaturas/02.jpg",
+        "width": 1200,
+        "height": 1200
       },
       {
         "id": "05",
         "title": "Troca do sapato",
         "file": "eventos/lara-15-anos/videos/05.mp4",
-        "poster": "eventos/lara-15-anos/posters/05.jpg"
+        "poster": "eventos/lara-15-anos/posters/05.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "06",
         "title": "Homenagens",
         "file": "eventos/lara-15-anos/videos/06.mp4",
-        "poster": "eventos/lara-15-anos/posters/06.jpg"
+        "poster": "eventos/lara-15-anos/posters/06.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f03",
+        "kind": "photo",
+        "title": "Com a família",
+        "file": "eventos/lara-15-anos/fotos/03.jpg",
+        "poster": "eventos/lara-15-anos/miniaturas/03.jpg",
+        "width": 1600,
+        "height": 1066
       },
       {
         "id": "07",
         "title": "As velas",
         "file": "eventos/lara-15-anos/videos/07.mp4",
-        "poster": "eventos/lara-15-anos/posters/07.jpg"
+        "poster": "eventos/lara-15-anos/posters/07.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "08",
         "title": "Pista de dança",
         "file": "eventos/lara-15-anos/videos/08.mp4",
-        "poster": "eventos/lara-15-anos/posters/08.jpg"
+        "poster": "eventos/lara-15-anos/posters/08.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f04",
+        "kind": "photo",
+        "title": "O bolo",
+        "file": "eventos/lara-15-anos/fotos/04.jpg",
+        "poster": "eventos/lara-15-anos/miniaturas/04.jpg",
+        "width": 1066,
+        "height": 1600
       },
       {
         "id": "09",
         "title": "Mesa do bolo",
         "file": "eventos/lara-15-anos/videos/09.mp4",
-        "poster": "eventos/lara-15-anos/posters/09.jpg"
+        "poster": "eventos/lara-15-anos/posters/09.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
       },
       {
         "id": "10",
         "title": "Fim de festa",
         "file": "eventos/lara-15-anos/videos/10.mp4",
-        "poster": "eventos/lara-15-anos/posters/10.jpg"
+        "poster": "eventos/lara-15-anos/posters/10.jpg",
+        "kind": "video",
+        "width": 540,
+        "height": 960
+      },
+      {
+        "id": "f05",
+        "kind": "photo",
+        "title": "As amigas",
+        "file": "eventos/lara-15-anos/fotos/05.jpg",
+        "poster": "eventos/lara-15-anos/miniaturas/05.jpg",
+        "width": 1600,
+        "height": 1066
+      },
+      {
+        "id": "f06",
+        "kind": "photo",
+        "title": "Decoração",
+        "file": "eventos/lara-15-anos/fotos/06.jpg",
+        "poster": "eventos/lara-15-anos/miniaturas/06.jpg",
+        "width": 1600,
+        "height": 1066
       }
-    ]
+    ],
+    "coverVideo": "04"
   }
 ]

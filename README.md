@@ -20,7 +20,7 @@ Site para entregar os stories de cada evento numa galeria bonita e protegida por
 
 Para desligar, aperte `Ctrl + C` no terminal.
 
-> O banco e os vídeos locais ficam na pasta `.wrangler/`, que imita a Cloudflare. Apagar essa pasta zera tudo. Depois, rode `npm run setup` de novo.
+> O banco e os arquivos de teste ficam **fora do projeto**, na pasta vizinha `../vemdestories-dados-locais`, que imita a Cloudflare. Se ficassem dentro do projeto, o Next recarregaria a página sem parar. Na primeira vez que você rodar `npm run dev`, os dados antigos de `.wrangler/` são movidos para lá sozinhos. Para zerar tudo, apague essa pasta e rode `npm run setup` de novo.
 
 ## Galerias de exemplo (só no computador)
 
@@ -33,9 +33,17 @@ Para desligar, aperte `Ctrl + C` no terminal.
 
 1. Entra em `/painel` com a senha
 2. **Novo evento**: preenche o nome, o tipo e a data. O link e o código são sugeridos automaticamente.
-3. **Adicionar vídeos**: escolhe vários de uma vez (do celular ou do computador). A miniatura é criada sozinha.
-4. Renomeia, reordena ou exclui os vídeos; escolhe a foto de capa
-5. **Enviar para o cliente**: copia a mensagem pronta ou envia direto pelo WhatsApp
+3. **Adicionar fotos e vídeos**: escolhe vários de uma vez, do celular ou do computador. Fotos em JPG, PNG ou WebP; no iPhone, a foto já é convertida para JPG sozinha. As miniaturas são criadas automaticamente.
+4. Renomeia, reordena ou exclui os itens e escolhe a foto de capa
+5. **Usar como capa**: escolhe um vídeo para rodar ao fundo da capa da galeria (sem som, em loop, escurecido)
+6. **Enviar para o cliente**: copia a mensagem pronta ou envia direto pelo WhatsApp
+
+### O que o cliente vê
+
+- Capa com o vídeo escolhido rodando ao fundo (ou a foto de capa)
+- **Mosaico** com fotos e vídeos, cada um no seu formato, na ordem do evento: 2 colunas no celular, até 5 no computador
+- Filtro **Tudo · Vídeos · Fotos** (quando há os dois)
+- Modo stories para vídeos e fotos (cada foto fica 5 s na tela), com botão de baixar em cada item e "Baixar todos"
 
 ### Testar no celular (mesma rede Wi-Fi)
 
@@ -67,7 +75,7 @@ Se não abrir, a rede pode bloquear conexões entre aparelhos (comum em redes de
 | Nome da marca, Instagram, WhatsApp | `config/site.ts` |
 | Cores e fontes | `app/globals.css` (bloco `@theme`) |
 | Página inicial | `app/page.tsx` |
-| Galeria do cliente | `app/g/[slug]/page.tsx`, `components/Gallery.tsx`, `components/StoryViewer.tsx` |
+| Galeria do cliente | `app/g/[slug]/page.tsx`, `components/Gallery.tsx`, `components/MediaMosaic.tsx`, `components/StoryViewer.tsx`, `components/CoverVideo.tsx` |
 | Painel | `app/painel/`, `components/painel/` |
 | Banco de dados (consultas) | `lib/db.ts` e `migrations/` |
 | Validade padrão, aviso final, limite grátis | `config/site.ts` |

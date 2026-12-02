@@ -12,6 +12,14 @@ export function count(n: number, singular: string, plural: string) {
   return `${n} ${n === 1 ? singular : plural}`;
 }
 
+/** "12 vídeos · 30 fotos", "1 vídeo", "8 fotos" ou "nenhum item" */
+export function mediaCountLabel(videos: number, photos: number) {
+  const parts = [];
+  if (videos) parts.push(count(videos, "vídeo", "vídeos"));
+  if (photos) parts.push(count(photos, "foto", "fotos"));
+  return parts.join(" · ") || "nenhum item";
+}
+
 export function formatDuration(seconds: number | null | undefined) {
   if (!seconds || !Number.isFinite(seconds)) return "";
   const s = Math.round(seconds);

@@ -14,20 +14,27 @@ export type EventRow = {
   showcase: number;
   expires_at: string | null; // último dia disponível (AAAA-MM-DD); null = sem validade
   purged_at: string | null; // quando os vídeos foram apagados pela validade
+  cover_video_id: string | null; // vídeo do evento que roda ao fundo da capa
   created_at: string;
 };
 
-export type EventWithStats = EventRow & { video_count: number; total_size: number };
+export type EventWithStats = EventRow & { video_count: number; photo_count: number; total_size: number };
 
+export type MediaKind = "video" | "photo";
+
+/** Um item da galeria: vídeo ou foto (a tabela se chama "videos" por histórico). */
 export type VideoRow = {
   id: string;
   event_id: string;
+  kind: MediaKind;
   title: string;
-  file_key: string;
-  poster_key: string | null;
+  file_key: string; // arquivo original
+  poster_key: string | null; // miniatura (quadro do vídeo ou foto reduzida)
   content_type: string;
   size: number;
   duration: number | null;
+  width: number | null;
+  height: number | null;
   position: number;
   created_at: string;
 };
@@ -52,7 +59,10 @@ async function db() {
 export async function listEvents(): Promise<EventWithStats[]> {
   const { results } = await (await db())
     .prepare(
-      `SELECT e.*, COUNT(v.id) AS video_count, COALESCE(SUM(v.size), 0) AS total_size
+      `SELECT e.*,
+         COALESCE(SUM(v.kind = 'video'), 0) AS video_count,
+         COALESCE(SUM(v.kind = 'photo'), 0) AS photo_count,
+         COALESCE(SUM(v.size), 0) AS total_size
        FROM events e LEFT JOIN videos v ON v.event_id = e.id
        GROUP BY e.id ORDER BY e.date DESC, e.created_at DESC`,
     )
@@ -79,7 +89,7 @@ export async function markEventPurged(id: string) {
   const d = await db();
   await d.batch([
     d.prepare("DELETE FROM videos WHERE event_id = ?").bind(id),
-    d.prepare("UPDATE events SET purged_at = datetime('now') WHERE id = ?").bind(id),
+    d.prepare("UPDATE events SET purged_at = datetime('now'), cover_video_id = NULL WHERE id = ?").bind(id),
   ]);
 }
 
@@ -149,6 +159,17 @@ export async function setEventCover(id: string, coverKey: string | null) {
   await (await db()).prepare("UPDATE events SET cover_key = ? WHERE id = ?").bind(coverKey, id).run();
 }
 
+/** Escolhe (ou remove, com null) o vídeo que roda ao fundo da capa. Só aceita vídeos do próprio evento. */
+export async function setCoverVideo(eventId: string, videoId: string | null) {
+  await (await db())
+    .prepare(
+      `UPDATE events SET cover_video_id = ?
+       WHERE id = ? AND (? IS NULL OR EXISTS (SELECT 1 FROM videos WHERE id = ? AND event_id = ? AND kind = 'video'))`,
+    )
+    .bind(videoId, eventId, videoId, videoId, eventId)
+    .run();
+}
+
 export async function deleteEvent(id: string) {
   const d = await db();
   await d.batch([
@@ -174,17 +195,34 @@ export async function getVideo(id: string) {
 export async function addVideo(v: Omit<VideoRow, "position" | "created_at" | "title"> & { title?: string }) {
   const d = await db();
   const next = await d
-    .prepare("SELECT COALESCE(MAX(position), 0) + 1 AS pos, COUNT(*) + 1 AS n FROM videos WHERE event_id = ?")
-    .bind(v.event_id)
-    .first<{ pos: number; n: number }>();
+    .prepare(
+      `SELECT COALESCE(MAX(position), 0) + 1 AS pos, SUM(kind = ?) + 1 AS n
+       FROM videos WHERE event_id = ?`,
+    )
+    .bind(v.kind, v.event_id)
+    .first<{ pos: number; n: number | null }>();
   const position = next?.pos ?? 1;
-  const title = v.title?.trim() || `Story ${String(next?.n ?? 1).padStart(2, "0")}`;
+  const n = String(next?.n ?? 1).padStart(2, "0");
+  const title = v.title?.trim() || (v.kind === "photo" ? `Foto ${n}` : `Story ${n}`);
   await d
     .prepare(
-      `INSERT INTO videos (id, event_id, title, file_key, poster_key, content_type, size, duration, position)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO videos (id, event_id, kind, title, file_key, poster_key, content_type, size, duration, width, height, position)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .bind(v.id, v.event_id, title, v.file_key, v.poster_key, v.content_type, v.size, v.duration, position)
+    .bind(
+      v.id,
+      v.event_id,
+      v.kind,
+      title,
+      v.file_key,
+      v.poster_key,
+      v.content_type,
+      v.size,
+      v.duration,
+      v.width,
+      v.height,
+      position,
+    )
     .run();
   return { position, title };
 }
@@ -194,7 +232,11 @@ export async function renameVideo(id: string, title: string) {
 }
 
 export async function deleteVideoRow(id: string) {
-  await (await db()).prepare("DELETE FROM videos WHERE id = ?").bind(id).run();
+  const d = await db();
+  await d.batch([
+    d.prepare("UPDATE events SET cover_video_id = NULL WHERE cover_video_id = ?").bind(id),
+    d.prepare("DELETE FROM videos WHERE id = ?").bind(id),
+  ]);
 }
 
 /** Salva a nova ordem dos vídeos (lista de ids, na ordem desejada). */

@@ -45,6 +45,9 @@ export const ChatIcon = (p: P) => (
 export const LockIcon = (p: P) => (
   <svg {...base} {...p}><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></svg>
 );
-export const SparkIcon = (p: P) => (
+export const PhotoIcon = (p: P) => (
+  <svg {...base} {...p}><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="M20.5 15.5l-5-4.5-7.5 8" /></svg>
+);
+export const SparkIcon =(p: P) => (
   <svg {...base} {...p}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.4 2.4M15.3 15.3l2.4 2.4M6.3 17.7l2.4-2.4M15.3 8.7l2.4-2.4" /></svg>
 );

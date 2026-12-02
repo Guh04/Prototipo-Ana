@@ -57,6 +57,9 @@ export function extensionFor(fileName: string, contentType: string) {
   const fromName = fileName.split(".").pop()?.toLowerCase();
   if (fromName && /^[a-z0-9]{2,4}$/.test(fromName)) return fromName;
   if (contentType.includes("quicktime")) return "mov";
-  if (contentType.includes("webm")) return "webm";
+  if (contentType === "video/webm") return "webm";
+  if (contentType === "image/jpeg") return "jpg";
+  if (contentType === "image/png") return "png";
+  if (contentType === "image/webp") return "webp";
   return "mp4";
 }
