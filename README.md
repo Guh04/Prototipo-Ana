@@ -60,6 +60,17 @@ Se não abrir, a rede pode bloquear conexões entre aparelhos (comum em redes de
 - Depois do prazo, os **vídeos e miniaturas são apagados automaticamente** para liberar espaço. O evento, a capa e os dados continuam no painel. Para reativar, estenda a validade e suba os vídeos de novo.
 - A limpeza roda **todo dia às 3h** (Cron Trigger da Cloudflare, em `custom-worker.ts`) e também sempre que o painel é aberto.
 - O topo do painel mostra o **espaço usado** em relação aos 10 GB gratuitos e avisa a partir de 80%.
+- Com a validade de 30 dias e ~8 eventos por mês, o site guarda só cerca de 1 mês de eventos (~8 GB), **dentro do gratuito**.
+
+### Lembrete e backup
+
+- **Expiram nos próximos 7 dias**: no início do painel, a lista das galerias perto do fim. Cada uma tem:
+  - **Lembrar cliente**: abre o WhatsApp com a mensagem pronta (prazo + link); é só escolher o contato;
+  - aviso **"sem backup"** e atalho para fazer o backup.
+- **Backup** (na página do evento): salva todos os arquivos originais, com nomes organizados.
+  - No **Chrome ou Edge do computador**: escolha uma pasta (de preferência a do Google Drive no computador) e os arquivos são gravados direto nela.
+  - Em outros navegadores: baixa em .zip, por partes.
+  - Ao terminar, o painel registra "Último backup: data e hora".
 
 ## Segurança
 

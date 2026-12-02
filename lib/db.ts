@@ -15,6 +15,7 @@ export type EventRow = {
   expires_at: string | null; // último dia disponível (AAAA-MM-DD); null = sem validade
   purged_at: string | null; // quando os vídeos foram apagados pela validade
   cover_video_id: string | null; // vídeo do evento que roda ao fundo da capa
+  backup_at: string | null; // quando foi feito o último backup pelo painel
   created_at: string;
 };
 
@@ -157,6 +158,11 @@ export async function updateEvent(id: string, input: EventInput, today: string) 
 
 export async function setEventCover(id: string, coverKey: string | null) {
   await (await db()).prepare("UPDATE events SET cover_key = ? WHERE id = ?").bind(coverKey, id).run();
+}
+
+/** Registra que a storymaker fez o backup dos arquivos do evento agora. */
+export async function markBackup(id: string) {
+  await (await db()).prepare("UPDATE events SET backup_at = datetime('now') WHERE id = ?").bind(id).run();
 }
 
 /** Escolhe (ou remove, com null) o vídeo que roda ao fundo da capa. Só aceita vídeos do próprio evento. */

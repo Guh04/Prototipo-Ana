@@ -2,9 +2,19 @@ import Link from "next/link";
 import { listEvents } from "@/lib/db";
 import { coverUrl, formatEventDate } from "@/lib/events";
 import { purgeExpiredEvents } from "@/lib/retention";
-import { count, expiryInfo, formatSize, mediaCountLabel, todayISO } from "@/lib/format";
+import {
+  count,
+  expiryInfo,
+  formatDateLong,
+  formatSize,
+  mediaCountLabel,
+  todayISO,
+  type ExpiryInfo,
+} from "@/lib/format";
+import { site } from "@/config/site";
 import { ExpiryBadge } from "@/components/painel/ExpiryBadge";
 import { StorageMeter } from "@/components/painel/StorageMeter";
+import { ReminderButton } from "@/components/painel/ReminderButton";
 
 export const metadata = { title: "Eventos" };
 
@@ -17,6 +27,16 @@ export default async function PainelHome() {
   const totalSize = events.reduce((s, e) => s + e.total_size, 0);
   const totalVideos = events.reduce((s, e) => s + e.video_count, 0);
   const totalPhotos = events.reduce((s, e) => s + e.photo_count, 0);
+
+  const expiring = events
+    .map((event) => ({ event, info: expiryInfo(event.expires_at, today) }))
+    .filter(
+      (x): x is { event: (typeof events)[number]; info: Extract<ExpiryInfo, { kind: "active" }> } =>
+        x.info.kind === "active" &&
+        x.info.daysLeft <= site.expiryWarningDays &&
+        x.event.video_count + x.event.photo_count > 0,
+    )
+    .sort((a, b) => a.info.daysLeft - b.info.daysLeft);
 
   return (
     <>
@@ -43,6 +63,56 @@ export default async function PainelHome() {
         <p className="mt-4 rounded-2xl bg-sand px-4 py-3 text-sm text-taupe">
           Galerias vencidas tiveram os vídeos apagados para liberar espaço: {purged.map((p) => p.slug).join(", ")}.
         </p>
+      )}
+
+      {/* Galerias perto do fim: lembrar o cliente e conferir o backup */}
+      {expiring.length > 0 && (
+        <section className="mt-6 rounded-3xl border border-[#ecd9b8] bg-[#fbf3e4] p-4 sm:p-5">
+          <h2 className="font-serif text-2xl">Expiram nos próximos {site.expiryWarningDays} dias</h2>
+          <p className="mt-0.5 text-xs text-taupe">
+            Lembre o cliente de baixar e confira se você já fez o backup antes de os arquivos saírem do ar.
+          </p>
+          <ul className="mt-4 space-y-2.5">
+            {expiring.map(({ event: e, info }) => (
+              <li
+                key={e.id}
+                className="flex flex-col gap-3 rounded-2xl bg-ivory p-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0">
+                  <Link href={`/painel/eventos/${e.id}`} className="font-serif text-xl hover:text-champagne-dark">
+                    {e.title}
+                  </Link>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <ExpiryBadge info={info} />
+                    {e.backup_at ? (
+                      <span className="text-[11px] text-champagne-dark">✓ backup feito</span>
+                    ) : (
+                      <span className="text-[11px] text-[#8a3f2b]">⚠ sem backup</span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <ReminderButton
+                    compact
+                    title={e.title}
+                    slug={e.slug}
+                    code={e.access_code}
+                    expiresLabel={formatDateLong(info.date)}
+                    daysLeft={info.daysLeft}
+                  />
+                  {!e.backup_at && (
+                    <Link
+                      href={`/painel/eventos/${e.id}#backup`}
+                      className="inline-flex items-center rounded-full border border-line px-3.5 py-2 text-xs transition hover:border-champagne"
+                    >
+                      Fazer backup
+                    </Link>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {events.length === 0 ? (

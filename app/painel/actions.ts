@@ -130,6 +130,14 @@ export async function deleteVideo(videoId: string) {
   revalidatePath(`/painel/eventos/${video.event_id}`);
 }
 
+/** Chamado pelo botão de backup quando todos os arquivos foram salvos. */
+export async function markEventBackup(eventId: string) {
+  await requireAdmin();
+  await db.markBackup(eventId);
+  revalidatePath(`/painel/eventos/${eventId}`);
+  revalidatePath("/painel");
+}
+
 /** Define (ou remove, com null) o vídeo que roda ao fundo da capa da galeria. */
 export async function setCoverVideo(eventId: string, videoId: string | null) {
   await requireAdmin();

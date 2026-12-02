@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { PublicEvent, PublicVideo } from "@/lib/events";
+import type { PublicEvent } from "@/lib/events";
 import { DownloadIcon } from "@/components/icons";
 import { daysLeftLabel, formatDateLong, formatSize, mediaCountLabel } from "@/lib/format";
+import { splitIntoParts, zipAndSave, type Part } from "@/lib/zip-download";
 import { site } from "@/config/site";
 import { StoryViewer } from "@/components/StoryViewer";
 import { MediaMosaic } from "@/components/MediaMosaic";
@@ -11,29 +12,12 @@ import { MediaMosaic } from "@/components/MediaMosaic";
 /** Tamanho máximo de cada .zip montado no navegador (para não travar o celular). */
 const PART_LIMIT = 200 * 1024 * 1024;
 
-type Part = { index: number; first: number; last: number; videos: PublicVideo[]; size: number };
-
 type ZipState =
   | { status: "idle" }
   | { status: "working"; part: number; done: number; total: number }
   | { status: "error"; part: number };
 
 type Filter = "all" | "video" | "photo";
-
-function splitIntoParts(videos: PublicVideo[]): Part[] {
-  const parts: Part[] = [];
-  let current: Part | null = null;
-  videos.forEach((v, i) => {
-    if (!current || (current.size + v.size > PART_LIMIT && current.videos.length > 0)) {
-      current = { index: parts.length + 1, first: i + 1, last: i + 1, videos: [], size: 0 };
-      parts.push(current);
-    }
-    current.videos.push(v);
-    current.size += v.size;
-    current.last = i + 1;
-  });
-  return parts;
-}
 
 export function Gallery({ event }: { event: PublicEvent }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -52,35 +36,21 @@ export function Gallery({ event }: { event: PublicEvent }) {
     [event.videos, filter],
   );
 
-  const parts = useMemo(() => splitIntoParts(event.videos), [event.videos]);
+  const parts = useMemo(
+    () => splitIntoParts(event.videos.map((v) => ({ name: v.downloadName, url: v.src, size: v.size })), PART_LIMIT),
+    [event.videos],
+  );
   const totalSize = parts.reduce((s, p) => s + p.size, 0);
   const busy = zip.status === "working";
 
   /** Junta os arquivos de uma parte num .zip, dentro do próprio navegador. */
   async function downloadPart(part: Part) {
     if (busy) return;
-    const total = part.videos.length;
+    const total = part.files.length;
     setZip({ status: "working", part: part.index, done: 0, total });
     try {
-      const { zipSync } = await import("fflate");
-      const files: Record<string, [Uint8Array, { level: 0 }]> = {};
-      let done = 0;
-      for (const v of part.videos) {
-        const res = await fetch(v.src);
-        if (!res.ok) throw new Error(`Falha ao baixar ${v.title}`);
-        files[v.downloadName] = [new Uint8Array(await res.arrayBuffer()), { level: 0 }];
-        done += 1;
-        setZip({ status: "working", part: part.index, done, total });
-      }
-      const zipped = zipSync(files);
-      const url = URL.createObjectURL(new Blob([zipped as BlobPart], { type: "application/zip" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = parts.length > 1 ? `${event.slug}-parte-${part.index}.zip` : `${event.slug}.zip`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      const zipName = parts.length > 1 ? `${event.slug}-parte-${part.index}.zip` : `${event.slug}.zip`;
+      await zipAndSave(part.files, zipName, (done) => setZip({ status: "working", part: part.index, done, total }));
       setZip({ status: "idle" });
     } catch (err) {
       console.error(err);

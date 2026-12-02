@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getEventById, listVideos } from "@/lib/db";
-import { coverUrl, formatEventDate } from "@/lib/events";
+import { coverUrl, formatEventDate, toPublicEvent } from "@/lib/events";
 import { signedMediaUrl } from "@/lib/media";
 import { expiryInfo, formatDateLong, formatSize, mediaCountLabel } from "@/lib/format";
 import { ExpiryBadge } from "@/components/painel/ExpiryBadge";
@@ -12,6 +12,8 @@ import { VideoManager } from "@/components/painel/VideoManager";
 import { CoverUploader } from "@/components/painel/CoverUploader";
 import { ShareBox } from "@/components/painel/ShareBox";
 import { DeleteEventButton } from "@/components/painel/DeleteEventButton";
+import { BackupButton } from "@/components/painel/BackupButton";
+import { ReminderButton } from "@/components/painel/ReminderButton";
 
 export async function generateMetadata({ params }: PageProps<"/painel/eventos/[id]">) {
   const { id } = await params;
@@ -19,9 +21,9 @@ export async function generateMetadata({ params }: PageProps<"/painel/eventos/[i
   return { title: event?.title ?? "Evento" };
 }
 
-function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+function Section({ id, title, subtitle, children }: { id?: string; title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <section className="rounded-3xl border border-line bg-ivory p-5 sm:p-7">
+    <section id={id} className="scroll-mt-20 rounded-3xl border border-line bg-ivory p-5 sm:p-7">
       <h2 className="font-serif text-2xl">{title}</h2>
       {subtitle && <p className="mt-0.5 text-sm text-taupe">{subtitle}</p>}
       <div className="mt-5">{children}</div>
@@ -52,6 +54,25 @@ export default async function EventoPainel({ params, searchParams }: PageProps<"
   const photoCount = rows.length - videoCount;
   const expiry = expiryInfo(event.expires_at);
   const expired = expiry.kind === "expired";
+
+  // Arquivos originais para o backup (mesmos nomes organizados que o cliente recebe)
+  const backupFiles = (await toPublicEvent(event, rows)).videos.map((v) => ({
+    name: v.downloadName,
+    url: v.src,
+    size: v.size,
+  }));
+  const lastBackupLabel = event.backup_at
+    ? new Intl.DateTimeFormat("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+        .format(new Date(`${event.backup_at.replace(" ", "T")}Z`))
+        .replace(", ", " às ")
+    : null;
 
   return (
     <div className="space-y-5">
@@ -114,7 +135,35 @@ export default async function EventoPainel({ params, searchParams }: PageProps<"
           code={event.access_code}
           expiresLabel={expiry.kind === "active" ? formatDateLong(expiry.date) : null}
         />
+        {expiry.kind === "active" && rows.length > 0 && (
+          <div className="mt-5 border-t border-line pt-5">
+            <p className="mb-3 text-sm text-taupe">
+              Perto do prazo? Mande um lembrete para o cliente baixar os arquivos antes de {formatDateLong(expiry.date)}.
+            </p>
+            <ReminderButton
+              title={event.title}
+              slug={event.slug}
+              code={event.access_code}
+              expiresLabel={formatDateLong(expiry.date)}
+              daysLeft={expiry.daysLeft}
+            />
+          </div>
+        )}
       </Section>
+
+      {rows.length > 0 && (
+        <Section
+          id="backup"
+          title="Backup"
+          subtitle={
+            expiry.kind === "active"
+              ? `Os arquivos saem do site depois de ${formatDateLong(expiry.date)}. Guarde uma cópia antes.`
+              : "Guarde uma cópia dos arquivos originais no seu computador ou no Google Drive."
+          }
+        >
+          <BackupButton eventId={event.id} slug={event.slug} files={backupFiles} lastBackupLabel={lastBackupLabel} />
+        </Section>
+      )}
 
       <Section title="Dados do evento">
         <EventForm
