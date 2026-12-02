@@ -1,0 +1,158 @@
+[
+  {
+    "slug": "ana-e-pedro",
+    "title": "Ana & Pedro",
+    "type": "Casamento",
+    "date": "2026-11-14",
+    "location": "Villa Jardim · Campinas, SP",
+    "accessCode": "ANAPEDRO",
+    "cover": "eventos/ana-e-pedro/capa.svg",
+    "showcase": true,
+    "videos": [
+      {
+        "id": "01",
+        "title": "Making of da noiva",
+        "file": "eventos/ana-e-pedro/videos/01.mp4",
+        "poster": "eventos/ana-e-pedro/posters/01.jpg"
+      },
+      {
+        "id": "02",
+        "title": "Detalhes do vestido",
+        "file": "eventos/ana-e-pedro/videos/02.mp4",
+        "poster": "eventos/ana-e-pedro/posters/02.jpg"
+      },
+      {
+        "id": "03",
+        "title": "Chegada dos convidados",
+        "file": "eventos/ana-e-pedro/videos/03.mp4",
+        "poster": "eventos/ana-e-pedro/posters/03.jpg"
+      },
+      {
+        "id": "04",
+        "title": "Entrada do noivo",
+        "file": "eventos/ana-e-pedro/videos/04.mp4",
+        "poster": "eventos/ana-e-pedro/posters/04.jpg"
+      },
+      {
+        "id": "05",
+        "title": "Entrada da noiva",
+        "file": "eventos/ana-e-pedro/videos/05.mp4",
+        "poster": "eventos/ana-e-pedro/posters/05.jpg"
+      },
+      {
+        "id": "06",
+        "title": "Os votos",
+        "file": "eventos/ana-e-pedro/videos/06.mp4",
+        "poster": "eventos/ana-e-pedro/posters/06.jpg"
+      },
+      {
+        "id": "07",
+        "title": "Saída da cerimônia",
+        "file": "eventos/ana-e-pedro/videos/07.mp4",
+        "poster": "eventos/ana-e-pedro/posters/07.jpg"
+      },
+      {
+        "id": "08",
+        "title": "Decoração da recepção",
+        "file": "eventos/ana-e-pedro/videos/08.mp4",
+        "poster": "eventos/ana-e-pedro/posters/08.jpg"
+      },
+      {
+        "id": "09",
+        "title": "Primeira dança",
+        "file": "eventos/ana-e-pedro/videos/09.mp4",
+        "poster": "eventos/ana-e-pedro/posters/09.jpg"
+      },
+      {
+        "id": "10",
+        "title": "Bolo e doces",
+        "file": "eventos/ana-e-pedro/videos/10.mp4",
+        "poster": "eventos/ana-e-pedro/posters/10.jpg"
+      },
+      {
+        "id": "11",
+        "title": "Pista de dança",
+        "file": "eventos/ana-e-pedro/videos/11.mp4",
+        "poster": "eventos/ana-e-pedro/posters/11.jpg"
+      },
+      {
+        "id": "12",
+        "title": "Despedida dos noivos",
+        "file": "eventos/ana-e-pedro/videos/12.mp4",
+        "poster": "eventos/ana-e-pedro/posters/12.jpg"
+      }
+    ]
+  },
+  {
+    "slug": "lara-15-anos",
+    "title": "Lara 15 anos",
+    "type": "Debutante",
+    "date": "2026-11-21",
+    "location": "Salão das Camélias · São Paulo, SP",
+    "accessCode": "LARA15",
+    "cover": "eventos/lara-15-anos/capa.svg",
+    "showcase": true,
+    "videos": [
+      {
+        "id": "01",
+        "title": "Preparação",
+        "file": "eventos/lara-15-anos/videos/01.mp4",
+        "poster": "eventos/lara-15-anos/posters/01.jpg"
+      },
+      {
+        "id": "02",
+        "title": "Decoração do salão",
+        "file": "eventos/lara-15-anos/videos/02.mp4",
+        "poster": "eventos/lara-15-anos/posters/02.jpg"
+      },
+      {
+        "id": "03",
+        "title": "Entrada da debutante",
+        "file": "eventos/lara-15-anos/videos/03.mp4",
+        "poster": "eventos/lara-15-anos/posters/03.jpg"
+      },
+      {
+        "id": "04",
+        "title": "Valsa com o pai",
+        "file": "eventos/lara-15-anos/videos/04.mp4",
+        "poster": "eventos/lara-15-anos/posters/04.jpg"
+      },
+      {
+        "id": "05",
+        "title": "Troca do sapato",
+        "file": "eventos/lara-15-anos/videos/05.mp4",
+        "poster": "eventos/lara-15-anos/posters/05.jpg"
+      },
+      {
+        "id": "06",
+        "title": "Homenagens",
+        "file": "eventos/lara-15-anos/videos/06.mp4",
+        "poster": "eventos/lara-15-anos/posters/06.jpg"
+      },
+      {
+        "id": "07",
+        "title": "As velas",
+        "file": "eventos/lara-15-anos/videos/07.mp4",
+        "poster": "eventos/lara-15-anos/posters/07.jpg"
+      },
+      {
+        "id": "08",
+        "title": "Pista de dança",
+        "file": "eventos/lara-15-anos/videos/08.mp4",
+        "poster": "eventos/lara-15-anos/posters/08.jpg"
+      },
+      {
+        "id": "09",
+        "title": "Mesa do bolo",
+        "file": "eventos/lara-15-anos/videos/09.mp4",
+        "poster": "eventos/lara-15-anos/posters/09.jpg"
+      },
+      {
+        "id": "10",
+        "title": "Fim de festa",
+        "file": "eventos/lara-15-anos/videos/10.mp4",
+        "poster": "eventos/lara-15-anos/posters/10.jpg"
+      }
+    ]
+  }
+]

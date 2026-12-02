@@ -1,0 +1,36 @@
+// Configuração da Cloudflare (usada no computador pelo simulador e na publicação)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vemdestories",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "vemdestories"
+    }
+  ],
+  // Banco de dados (eventos e lista de vídeos)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vemdestories",
+      // Trocar pelo ID real ao publicar (o comando "wrangler d1 create" mostra o ID)
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Armazenamento dos vídeos, miniaturas e capas (privado)
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "vemdestories-midia"
+    }
+  ],
+  "observability": { "enabled": true }
+}

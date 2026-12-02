@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VemdeStories: galerias de stories para eventos
 
-## Getting Started
+Site para entregar os stories de cada evento numa galeria bonita e protegida por código, com um painel para a storymaker criar eventos e subir vídeos.
 
-First, run the development server:
+- **Site do cliente:** `/g/nome-do-evento`
+- **Painel da storymaker:** `/painel`
+- **Tecnologia:** Next.js + Tailwind, rodando na Cloudflare (Workers + banco D1 + armazenamento R2)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Como rodar no computador
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Abra um terminal nesta pasta (`vemdestories`)
+2. Na primeira vez:
+   - `npm install`: instala as dependências
+   - copie `.dev.vars.example` para `.dev.vars` e preencha a senha e a chave (este passo já está feito neste computador)
+   - `npm run setup`: cria o banco local e carrega os 2 eventos de exemplo
+3. Ligue o site: `npm run dev`
+4. Abra no navegador:
+   - <http://localhost:3000>: site
+   - <http://localhost:3000/painel>: painel (senha no arquivo `.dev.vars`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Para desligar, aperte `Ctrl + C` no terminal.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> O banco e os vídeos locais ficam na pasta `.wrangler/`, que imita a Cloudflare. Apagar essa pasta zera tudo. Depois, rode `npm run setup` de novo.
 
-## Learn More
+## Galerias de exemplo (só no computador)
 
-To learn more about Next.js, take a look at the following resources:
+| Evento | Link | Código |
+|---|---|---|
+| Ana & Pedro | `/g/ana-e-pedro` | `ANAPEDRO` |
+| Lara 15 anos | `/g/lara-15-anos` | `LARA15` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Como a storymaker usa o painel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Entra em `/painel` com a senha
+2. **Novo evento**: preenche o nome, o tipo e a data. O link e o código são sugeridos automaticamente.
+3. **Adicionar vídeos**: escolhe vários de uma vez (do celular ou do computador). A miniatura é criada sozinha.
+4. Renomeia, reordena ou exclui os vídeos; escolhe a foto de capa
+5. **Enviar para o cliente**: copia a mensagem pronta ou envia direto pelo WhatsApp
 
-## Deploy on Vercel
+## Segurança
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Os vídeos ficam num armazenamento **privado**. O cliente só recebe links **assinados que expiram** em até 7 horas, e a galeria gera links novos a cada visita.
+- O acesso do cliente e o login do painel usam **cookies assinados**, que não dá para falsificar.
+- Trocar o código de um evento **desconecta** quem já tinha entrado.
+- As galerias não aparecem no Google (`noindex`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Onde mexer
+
+| Quero mudar… | Arquivo |
+|---|---|
+| Nome da marca, Instagram, WhatsApp | `config/site.ts` |
+| Cores e fontes | `app/globals.css` (bloco `@theme`) |
+| Página inicial | `app/page.tsx` |
+| Galeria do cliente | `app/g/[slug]/page.tsx`, `components/Gallery.tsx`, `components/StoryViewer.tsx` |
+| Painel | `app/painel/`, `components/painel/` |
+| Banco de dados (consultas) | `lib/db.ts` e `migrations/` |
+| Links assinados e entrega de arquivos | `lib/media.ts`, `app/m/[...key]/route.ts` |
+| Envio de vídeos (em pedaços de 10 MB) | `app/api/painel/videos/route.ts`, `components/painel/VideoUploader.tsx` |
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Liga o site no computador |
+| `npm run setup` | Cria o banco local e carrega os exemplos |
+| `npm run preview` | Testa a versão final no simulador da Cloudflare (porta 8787) |
+| `npm run deploy` | Publica na Cloudflare (veja **PUBLICAR.md**) |
+
+## Publicar na internet
+
+Siga o passo a passo em **[PUBLICAR.md](PUBLICAR.md)**.

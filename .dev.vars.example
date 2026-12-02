@@ -1,0 +1,6 @@
+# Copie este arquivo para ".dev.vars" e preencha (só para rodar no computador).
+# Senha do painel /painel
+ADMIN_PASSWORD=troque-esta-senha
+# Chave secreta para assinar links e logins (mínimo 32 caracteres aleatórios).
+# Gere uma com: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+SESSION_SECRET=
