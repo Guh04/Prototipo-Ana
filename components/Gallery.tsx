@@ -3,7 +3,8 @@
 import { useCallback, useMemo, useState } from "react";
 import type { PublicEvent, PublicVideo } from "@/lib/events";
 import { DownloadIcon, PlayIcon } from "@/components/icons";
-import { formatSize } from "@/lib/format";
+import { count, daysLeftLabel, formatDateLong, formatSize } from "@/lib/format";
+import { site } from "@/config/site";
 import { StoryViewer } from "@/components/StoryViewer";
 
 /** Tamanho máximo de cada .zip montado no navegador (para não travar o celular). */
@@ -93,7 +94,7 @@ export function Gallery({ event }: { event: PublicEvent }) {
           <div>
             <h2 className="font-serif text-2xl leading-none sm:text-3xl">Os stories</h2>
             <p className="mt-1 text-xs text-taupe">
-              {event.videos.length} vídeos · {formatSize(totalSize)} · toque para assistir
+              {count(event.videos.length, "vídeo", "vídeos")} · {formatSize(totalSize)} · toque para assistir
             </p>
           </div>
           <button
@@ -143,6 +144,21 @@ export function Gallery({ event }: { event: PublicEvent }) {
           </div>
         )}
       </div>
+
+      {/* Validade da galeria */}
+      {event.expiry.kind === "active" &&
+        (event.expiry.daysLeft <= site.expiryWarningDays ? (
+          <p role="status" className="mb-4 rounded-2xl bg-[#f7ead2] px-4 py-3 text-sm leading-relaxed text-[#6b4a14]">
+            <strong className="font-medium">
+              {event.expiry.daysLeft === 0 ? "Hoje é o último dia!" : `Atenção: ${daysLeftLabel(event.expiry.daysLeft)}.`}
+            </strong>{" "}
+            Os vídeos ficam disponíveis até {formatDateLong(event.expiry.date)}. Baixe agora para não perder.
+          </p>
+        ) : (
+          <p className="mb-4 text-center text-xs text-taupe">
+            Disponível até {formatDateLong(event.expiry.date)}. Baixe seus vídeos antes dessa data.
+          </p>
+        ))}
 
       {zip.status === "error" && (
         <p role="alert" className="mb-4 rounded-xl bg-sand px-4 py-3 text-sm text-taupe">

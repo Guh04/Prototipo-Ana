@@ -14,6 +14,13 @@ export const site = {
   // TODO: trocar pelo número real: código do país + DDD + número, só dígitos
   whatsapp: "5511999999999",
   whatsappMessage: "Oi! Vi a galeria da VemdeStories e quero um orçamento para o meu evento.",
+
+  // Validade padrão das galerias novas: quantos dias depois do evento os vídeos ficam no ar
+  galleryDays: 30,
+  // Últimos dias da validade em que o cliente vê o aviso "baixe seus vídeos"
+  expiryWarningDays: 7,
+  // Espaço gratuito do Cloudflare R2 (para o medidor do painel)
+  freeStorageBytes: 10 * 1024 ** 3,
 };
 
 export function instagramUrl() {

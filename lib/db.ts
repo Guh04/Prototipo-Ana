@@ -12,6 +12,8 @@ export type EventRow = {
   access_code: string;
   cover_key: string | null;
   showcase: number;
+  expires_at: string | null; // último dia disponível (AAAA-MM-DD); null = sem validade
+  purged_at: string | null; // quando os vídeos foram apagados pela validade
   created_at: string;
 };
 
@@ -38,6 +40,7 @@ export type EventInput = {
   location: string;
   access_code: string;
   showcase: boolean;
+  expires_at: string | null;
 };
 
 async function db() {
@@ -57,8 +60,27 @@ export async function listEvents(): Promise<EventWithStats[]> {
   return results;
 }
 
-export async function listShowcaseEvents(): Promise<EventWithStats[]> {
-  return (await listEvents()).filter((e) => e.showcase);
+/** Galerias de exemplo da página inicial (só as que ainda estão dentro da validade). */
+export async function listShowcaseEvents(today: string): Promise<EventWithStats[]> {
+  return (await listEvents()).filter((e) => e.showcase && (!e.expires_at || e.expires_at >= today));
+}
+
+/** Eventos cuja validade já passou e que ainda têm vídeos guardados. */
+export async function listEventsToPurge(today: string) {
+  const { results } = await (await db())
+    .prepare("SELECT * FROM events WHERE expires_at IS NOT NULL AND expires_at < ? AND purged_at IS NULL")
+    .bind(today)
+    .all<EventRow>();
+  return results;
+}
+
+/** Remove a lista de vídeos de um evento expirado e marca quando isso aconteceu. */
+export async function markEventPurged(id: string) {
+  const d = await db();
+  await d.batch([
+    d.prepare("DELETE FROM videos WHERE event_id = ?").bind(id),
+    d.prepare("UPDATE events SET purged_at = datetime('now') WHERE id = ?").bind(id),
+  ]);
 }
 
 export async function getEventBySlug(slug: string) {
@@ -81,21 +103,45 @@ export async function createEvent(input: EventInput): Promise<string> {
   const id = crypto.randomUUID();
   await (await db())
     .prepare(
-      `INSERT INTO events (id, slug, title, type, date, location, access_code, showcase)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO events (id, slug, title, type, date, location, access_code, showcase, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .bind(id, input.slug, input.title, input.type, input.date, input.location, input.access_code, input.showcase ? 1 : 0)
+    .bind(
+      id,
+      input.slug,
+      input.title,
+      input.type,
+      input.date,
+      input.location,
+      input.access_code,
+      input.showcase ? 1 : 0,
+      input.expires_at,
+    )
     .run();
   return id;
 }
 
-export async function updateEvent(id: string, input: EventInput) {
+/** Atualiza os dados. Se a validade for estendida, a galeria volta a aceitar vídeos normalmente. */
+export async function updateEvent(id: string, input: EventInput, today: string) {
+  const reactivated = !input.expires_at || input.expires_at >= today;
   await (await db())
     .prepare(
-      `UPDATE events SET slug = ?, title = ?, type = ?, date = ?, location = ?, access_code = ?, showcase = ?
+      `UPDATE events SET slug = ?, title = ?, type = ?, date = ?, location = ?, access_code = ?, showcase = ?,
+         expires_at = ?, purged_at = CASE WHEN ? THEN NULL ELSE purged_at END
        WHERE id = ?`,
     )
-    .bind(input.slug, input.title, input.type, input.date, input.location, input.access_code, input.showcase ? 1 : 0, id)
+    .bind(
+      input.slug,
+      input.title,
+      input.type,
+      input.date,
+      input.location,
+      input.access_code,
+      input.showcase ? 1 : 0,
+      input.expires_at,
+      reactivated ? 1 : 0,
+      id,
+    )
     .run();
 }
 

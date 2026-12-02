@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listShowcaseEvents, listVideos } from "@/lib/db";
+import { count, todayISO } from "@/lib/format";
 import { coverUrl, formatEventDate } from "@/lib/events";
 import { signedMediaUrl } from "@/lib/media";
 import { site, whatsappUrl } from "@/config/site";
@@ -28,7 +29,7 @@ const steps = [
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const showcase = await listShowcaseEvents();
+  const showcase = await listShowcaseEvents(todayISO());
 
   // Miniaturas para o "leque" de stories da abertura
   const fanKeys: string[] = [];
@@ -163,7 +164,7 @@ export default async function Home() {
                       <p className="eyebrow text-ivory/80">{e.type}</p>
                       <h3 className="mt-2 font-serif text-4xl leading-none sm:text-5xl">{e.title}</h3>
                       <p className="mt-3 text-sm text-ivory/85">
-                        {formatEventDate(e.date)} · {e.video_count} vídeos
+                        {formatEventDate(e.date)} · {count(e.video_count, "vídeo", "vídeos")}
                       </p>
                     </div>
                   </div>

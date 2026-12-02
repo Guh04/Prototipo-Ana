@@ -37,6 +37,22 @@ Para desligar, aperte `Ctrl + C` no terminal.
 4. Renomeia, reordena ou exclui os vídeos; escolhe a foto de capa
 5. **Enviar para o cliente**: copia a mensagem pronta ou envia direto pelo WhatsApp
 
+### Testar no celular (mesma rede Wi-Fi)
+
+1. Ligue com `npm run dev:celular` (no lugar de `npm run dev`)
+2. Descubra o IP do computador com `ipconfig`, na linha "Endereço IPv4" do Wi-Fi
+3. No celular, conectado ao mesmo Wi-Fi, abra `http://SEU-IP:3000`
+
+Se não abrir, a rede pode bloquear conexões entre aparelhos (comum em redes de empresa). Nesse caso, ligue o roteador do celular e conecte o computador nele.
+
+## Validade das galerias e espaço
+
+- Cada evento tem **"Galeria disponível até"**. O padrão é 30 dias depois do evento (mude em `config/site.ts`, `galleryDays`). Também dá para marcar **"Sem validade"**.
+- Na última semana, o cliente vê um aviso para baixar os vídeos. Depois do prazo, a galeria mostra **"Esta galeria expirou"**, com botão para o WhatsApp.
+- Depois do prazo, os **vídeos e miniaturas são apagados automaticamente** para liberar espaço. O evento, a capa e os dados continuam no painel. Para reativar, estenda a validade e suba os vídeos de novo.
+- A limpeza roda **todo dia às 3h** (Cron Trigger da Cloudflare, em `custom-worker.ts`) e também sempre que o painel é aberto.
+- O topo do painel mostra o **espaço usado** em relação aos 10 GB gratuitos e avisa a partir de 80%.
+
 ## Segurança
 
 - Os vídeos ficam num armazenamento **privado**. O cliente só recebe links **assinados que expiram** em até 7 horas, e a galeria gera links novos a cada visita.
@@ -54,6 +70,8 @@ Para desligar, aperte `Ctrl + C` no terminal.
 | Galeria do cliente | `app/g/[slug]/page.tsx`, `components/Gallery.tsx`, `components/StoryViewer.tsx` |
 | Painel | `app/painel/`, `components/painel/` |
 | Banco de dados (consultas) | `lib/db.ts` e `migrations/` |
+| Validade padrão, aviso final, limite grátis | `config/site.ts` |
+| Limpeza das galerias vencidas | `lib/retention.ts`, `app/api/cron/limpeza/route.ts`, `custom-worker.ts` |
 | Links assinados e entrega de arquivos | `lib/media.ts`, `app/m/[...key]/route.ts` |
 | Envio de vídeos (em pedaços de 10 MB) | `app/api/painel/videos/route.ts`, `components/painel/VideoUploader.tsx` |
 
@@ -62,6 +80,8 @@ Para desligar, aperte `Ctrl + C` no terminal.
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Liga o site no computador |
+| `npm run dev:celular` | Liga o site acessível pelo celular na mesma rede Wi-Fi |
+| `npm run db:migrate` | Atualiza a estrutura do banco local (depois de baixar uma versão nova) |
 | `npm run setup` | Cria o banco local e carrega os exemplos |
 | `npm run preview` | Testa a versão final no simulador da Cloudflare (porta 8787) |
 | `npm run deploy` | Publica na Cloudflare (veja **PUBLICAR.md**) |

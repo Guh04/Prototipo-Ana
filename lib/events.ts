@@ -1,7 +1,7 @@
 import "server-only";
 import type { EventRow, VideoRow } from "@/lib/db";
 import { publicMediaUrl, signedMediaUrl } from "@/lib/media";
-import { slugify } from "@/lib/format";
+import { expiryInfo, formatDateLong, slugify, type ExpiryInfo } from "@/lib/format";
 
 /** Versão do evento que pode ir para o navegador do cliente (sem o código de acesso). */
 export type PublicVideo = {
@@ -21,16 +21,12 @@ export type PublicEvent = {
   dateLabel: string;
   location: string;
   cover: string | null;
+  expiry: ExpiryInfo;
   videos: PublicVideo[];
 };
 
 export function formatEventDate(date: string) {
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
+  return formatDateLong(date);
 }
 
 export { slugify };
@@ -47,6 +43,7 @@ export async function toPublicEvent(event: EventRow, videos: VideoRow[]): Promis
     dateLabel: formatEventDate(event.date),
     location: event.location,
     cover: coverUrl(event),
+    expiry: expiryInfo(event.expires_at),
     videos: await Promise.all(
       videos.map(async (v, i) => {
         const ext = v.file_key.split(".").pop() || "mp4";

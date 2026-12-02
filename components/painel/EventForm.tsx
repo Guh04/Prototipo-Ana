@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { saveEvent, type EventFormState } from "@/app/painel/actions";
-import { EVENT_TYPES, slugify, suggestCode } from "@/lib/format";
+import { addDays, EVENT_TYPES, slugify, suggestCode } from "@/lib/format";
+import { site } from "@/config/site";
 
 export type EventFormValues = {
   id: string;
@@ -13,6 +14,7 @@ export type EventFormValues = {
   slug: string;
   access_code: string;
   showcase: boolean;
+  expires_at: string | null;
 };
 
 const field =
@@ -26,8 +28,14 @@ export function EventForm({ event }: { event?: EventFormValues }) {
   const [slug, setSlug] = useState(event?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(!isNew);
   const [code, setCode] = useState(event?.access_code ?? "");
+  const [eventDate, setEventDate] = useState(event?.date ?? "");
+  // Validade: num evento novo, acompanha a data do evento (+30 dias) até ser editada
+  const [expiry, setExpiry] = useState(event?.expires_at ?? "");
+  const [expiryTouched, setExpiryTouched] = useState(!isNew);
+  const [noExpiry, setNoExpiry] = useState(event ? !event.expires_at : false);
 
   const shownSlug = slugTouched ? slug : slugify(title);
+  const shownExpiry = expiryTouched ? expiry : eventDate ? addDays(eventDate, site.galleryDays) : "";
 
   return (
     <form action={action} className="grid gap-5 sm:grid-cols-2">
@@ -60,7 +68,15 @@ export function EventForm({ event }: { event?: EventFormValues }) {
 
       <div>
         <label htmlFor="date" className={label}>Data</label>
-        <input id="date" name="date" type="date" required defaultValue={event?.date} className={field} />
+        <input
+          id="date"
+          name="date"
+          type="date"
+          required
+          value={eventDate}
+          onChange={(e) => setEventDate(e.target.value)}
+          className={field}
+        />
       </div>
 
       <div className="sm:col-span-2">
@@ -72,6 +88,46 @@ export function EventForm({ event }: { event?: EventFormValues }) {
           defaultValue={event?.location}
           className={field}
         />
+      </div>
+
+      <div className="rounded-2xl bg-sand/60 p-4 sm:col-span-2">
+        <label htmlFor="expires_at" className={label}>Galeria disponível até</label>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <input
+            id="expires_at"
+            name="expires_at"
+            type="date"
+            required={!noExpiry}
+            disabled={noExpiry}
+            value={noExpiry ? "" : shownExpiry}
+            onChange={(e) => {
+              setExpiryTouched(true);
+              setExpiry(e.target.value);
+            }}
+            className={`${field} sm:max-w-56 disabled:opacity-40`}
+          />
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="no_expiry"
+              checked={noExpiry}
+              onChange={(e) => {
+                setNoExpiry(e.target.checked);
+                if (!e.target.checked && !shownExpiry && eventDate) {
+                  setExpiry(addDays(eventDate, site.galleryDays));
+                  setExpiryTouched(true);
+                }
+              }}
+              className="size-4 accent-[#9a7a52]"
+            />
+            Sem validade
+          </label>
+        </div>
+        <p className="mt-2 text-xs leading-relaxed text-taupe">
+          {noExpiry
+            ? "Os vídeos ficam guardados até você excluir o evento (ocupam espaço do plano gratuito)."
+            : `Depois dessa data os vídeos são apagados automaticamente para liberar espaço. Na última semana, o cliente vê um aviso para baixar os vídeos. Padrão: ${site.galleryDays} dias após o evento.`}
+        </p>
       </div>
 
       <div>

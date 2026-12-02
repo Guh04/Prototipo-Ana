@@ -58,7 +58,9 @@ No fim, aparece o endereço do site, algo como `https://vemdestories.SEU-USUARIO
 - Painel: `https://.../painel`
 - O site publicado começa **vazio**. Os eventos de exemplo só existem no computador. Crie os eventos reais pelo painel. Para mostrar galerias de exemplo na página inicial, marque a opção "galeria de exemplo" no evento.
 
-Para publicar alterações depois, basta rodar `npm run deploy` de novo.
+Para publicar alterações depois, basta rodar `npm run deploy` de novo. Se a versão nova trouxer arquivos novos na pasta `migrations/`, rode antes `npm run db:migrate:remote`.
+
+A tarefa diária de limpeza (galerias vencidas) é ativada sozinha pelo deploy. Para conferir, abra **Workers & Pages → vemdestories → Settings → Triggers**: deve aparecer `0 6 * * *`.
 
 ## 6. Domínio próprio (opcional)
 
@@ -75,6 +77,7 @@ Para publicar alterações depois, basta rodar `npm run deploy` de novo.
 | Armazenamento R2 | 10 GB por mês | Cerca de 10 eventos com 50 vídeos. Acima disso, ~US$ 0,015 por GB. |
 | Download dos vídeos | Grátis e ilimitado no R2 | Não tem custo por cliente baixar |
 | Tamanho do site | 3 MB | O site tem ~1,3 MB |
+| Limpeza diária automática | 5 tarefas agendadas grátis | O site usa 1: todo dia às 3h, apaga os vídeos das galerias vencidas |
 | Processamento por acesso | 10 ms de CPU | É o ponto mais apertado. Se aparecer o **erro 1102**, ative o plano Workers Paid (US$ 5/mês) em **Workers & Pages → Plans**. Não precisa mudar nada no código. |
 
 ## Se algo der errado

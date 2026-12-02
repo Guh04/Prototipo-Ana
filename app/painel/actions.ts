@@ -8,7 +8,8 @@ import * as db from "@/lib/db";
 import { normalizeCode } from "@/lib/access";
 import { slugify } from "@/lib/events";
 import { keys } from "@/lib/media";
-import { EVENT_TYPES } from "@/lib/format";
+import { deletePrefix } from "@/lib/retention";
+import { EVENT_TYPES, formatDateShort, todayISO } from "@/lib/format";
 
 // ---------------- Login ----------------
 
@@ -33,7 +34,9 @@ export async function logout() {
 
 export type EventFormState = { error?: string; saved?: boolean };
 
-function readEventForm(formData: FormData): db.EventInput | string {
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function readEventForm(formData: FormData, previousExpiry: string | null, today: string): db.EventInput | string {
   const title = String(formData.get("title") ?? "").trim();
   const type = String(formData.get("type") ?? "").trim();
   const date = String(formData.get("date") ?? "").trim();
@@ -41,48 +44,48 @@ function readEventForm(formData: FormData): db.EventInput | string {
   const slug = slugify(String(formData.get("slug") ?? "") || title);
   const access_code = normalizeCode(String(formData.get("access_code") ?? ""));
   const showcase = formData.get("showcase") === "on";
+  const noExpiry = formData.get("no_expiry") === "on";
+  const expires_at = noExpiry ? null : String(formData.get("expires_at") ?? "").trim();
 
   if (!title) return "Dê um nome ao evento (ex.: Ana & Pedro).";
   if (!EVENT_TYPES.includes(type)) return "Escolha o tipo de evento.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "Informe a data do evento.";
+  if (!ISO_DATE.test(date)) return "Informe a data do evento.";
   if (slug.length < 3 || slug.length > 60) return "O endereço do link precisa ter entre 3 e 60 letras.";
   if (!/^[A-Z0-9]{4,20}$/.test(access_code)) return "O código precisa ter de 4 a 20 letras ou números, sem espaços.";
-  return { title, type, date, location, slug, access_code, showcase };
+  if (expires_at !== null) {
+    if (!ISO_DATE.test(expires_at)) return "Informe até quando a galeria fica disponível, ou marque “Sem validade”.";
+    // Uma data no passado apagaria os vídeos na hora. Só é aceita se já era a data salva.
+    if (expires_at < today && expires_at !== previousExpiry) {
+      return `A validade precisa ser a partir de hoje (${formatDateShort(today)}). Para apagar a galeria agora, use “Excluir evento”.`;
+    }
+  }
+  return { title, type, date, location, slug, access_code, showcase, expires_at };
 }
 
 export async function saveEvent(_prev: EventFormState, formData: FormData): Promise<EventFormState> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const input = readEventForm(formData);
+  const before = id ? await db.getEventById(id) : null;
+  if (id && !before) return { error: "Evento não encontrado." };
+
+  const today = todayISO();
+  const input = readEventForm(formData, before?.expires_at ?? null, today);
   if (typeof input === "string") return { error: input };
   if (await db.slugExists(input.slug, id || undefined)) {
     return { error: `Já existe um evento com o link /g/${input.slug}. Escolha outro.` };
   }
 
-  if (!id) {
+  if (!before) {
     const newId = await db.createEvent(input);
     redirect(`/painel/eventos/${newId}?novo=1`);
   }
 
-  const before = await db.getEventById(id);
-  if (!before) return { error: "Evento não encontrado." };
-  await db.updateEvent(id, input);
+  await db.updateEvent(id, input, today);
   revalidatePath(`/painel/eventos/${id}`);
   revalidatePath(`/g/${before.slug}`);
   revalidatePath(`/g/${input.slug}`);
   revalidatePath("/");
   return { saved: true };
-}
-
-/** Apaga todos os arquivos que começam com um prefixo (ex.: todos os vídeos de um evento). */
-async function deletePrefix(prefix: string) {
-  const { MEDIA } = await cf();
-  let cursor: string | undefined;
-  do {
-    const list = await MEDIA.list({ prefix, cursor, limit: 1000 });
-    if (list.objects.length) await MEDIA.delete(list.objects.map((o) => o.key));
-    cursor = list.truncated ? list.cursor : undefined;
-  } while (cursor);
 }
 
 export async function deleteEvent(id: string) {

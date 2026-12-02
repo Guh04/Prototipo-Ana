@@ -124,7 +124,14 @@ export function VideoUploader({ eventId }: { eventId: string }) {
   function addFiles(files: FileList | File[]) {
     const videos = Array.from(files).filter((f) => f.type.startsWith("video/") || /\.(mp4|mov|m4v|webm)$/i.test(f.name));
     if (!videos.length) return;
-    const newItems = videos.map((file) => ({ id: crypto.randomUUID(), file, status: "fila" as Status, progress: 0 }));
+    // Identificador só para a fila na tela. (crypto.randomUUID não existe em http:// fora do localhost,
+    // como ao testar pelo celular na rede Wi-Fi.)
+    const newItems = videos.map((file) => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      file,
+      status: "fila" as Status,
+      progress: 0,
+    }));
     setItems((list) => [...list, ...newItems]);
     queue.current.push(...newItems);
     runQueue();

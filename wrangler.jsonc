@@ -2,7 +2,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vemdestories",
-  "main": ".open-next/worker.js",
+  // Porta de entrada: site (Next.js) + tarefa diária de limpeza
+  "main": "custom-worker.ts",
+  // Limpeza das galerias vencidas: todo dia às 06:00 UTC (03:00 em Brasília). Grátis.
+  "triggers": { "crons": ["0 6 * * *"] },
   "compatibility_date": "2026-11-28",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {

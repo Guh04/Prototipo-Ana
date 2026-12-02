@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { getEventBySlug, listVideos } from "@/lib/db";
 import { coverUrl, formatEventDate, toPublicEvent } from "@/lib/events";
 import { hasAccess } from "@/lib/access";
+import { expiryInfo, formatDateLong } from "@/lib/format";
 import { AccessGate } from "@/components/AccessGate";
+import { ExpiredGallery } from "@/components/ExpiredGallery";
 import { Gallery } from "@/components/Gallery";
 import { Logo } from "@/components/Logo";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -21,6 +23,19 @@ export default async function GalleryPage({ params }: PageProps<"/g/[slug]">) {
   const { slug } = await params;
   const stored = await getEventBySlug(slug);
   if (!stored) notFound();
+
+  // Galeria vencida: mostra só o aviso (não revela nada além do que a tela do código já mostra)
+  const expiry = expiryInfo(stored.expires_at);
+  if (expiry.kind === "expired") {
+    return (
+      <ExpiredGallery
+        title={stored.title}
+        type={stored.type}
+        cover={coverUrl(stored)}
+        expiredOn={formatDateLong(expiry.date)}
+      />
+    );
+  }
 
   // Sem o código, mostra só a tela de acesso (os vídeos nem são enviados)
   if (!(await hasAccess(stored))) {
@@ -64,7 +79,7 @@ export default async function GalleryPage({ params }: PageProps<"/g/[slug]">) {
               href="#videos"
               className="mt-8 inline-flex items-center gap-2 rounded-full border border-ivory/50 px-6 py-3 text-sm tracking-wide text-ivory backdrop-blur-sm transition hover:bg-ivory hover:text-ink"
             >
-              Ver os {event.videos.length} stories
+              {event.videos.length === 1 ? "Ver o story" : `Ver os ${event.videos.length} stories`}
             </a>
           )}
         </div>

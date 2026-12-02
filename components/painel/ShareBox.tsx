@@ -7,7 +7,17 @@ import { ChatIcon, PlayIcon } from "@/components/icons";
 const subscribe = () => () => {};
 
 /** Monta a mensagem para o cliente, com link que já entra na galeria. */
-export function ShareBox({ title, slug, code }: { title: string; slug: string; code: string }) {
+export function ShareBox({
+  title,
+  slug,
+  code,
+  expiresLabel,
+}: {
+  title: string;
+  slug: string;
+  code: string;
+  expiresLabel: string | null;
+}) {
   const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "");
   const [copied, setCopied] = useState(false);
 
@@ -16,6 +26,7 @@ export function ShareBox({ title, slug, code }: { title: string; slug: string; c
     `Oi! 🎉 Os stories de *${title}* estão prontos!\n\n` +
     `Assista e baixe aqui:\n${link}\n\n` +
     `Se o site pedir, o código de acesso é: *${code}*\n\n` +
+    (expiresLabel ? `Os vídeos ficam disponíveis até *${expiresLabel}*. Baixe antes dessa data! 📥\n\n` : "") +
     `Com carinho, ${site.name} ✨`;
 
   async function copy() {
