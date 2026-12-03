@@ -23,8 +23,8 @@
     {
       "binding": "DB",
       "database_name": "vemdestories",
-      // Trocar pelo ID real ao publicar (o comando "wrangler d1 create" mostra o ID)
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // ID do banco criado na Cloudflare com "wrangler d1 create vemdestories"
+      "database_id": "f6799cba-826f-45ff-a3c2-9e609220a090",
       "migrations_dir": "migrations"
     }
   ],
